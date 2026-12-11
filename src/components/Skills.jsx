@@ -66,7 +66,7 @@ function SkillLogo({ skill }) {
     return (
       <svg
         viewBox="0 0 24 24"
-        className="h-9 w-9 shrink-0"
+        className="h-7 w-7 shrink-0 sm:h-8 sm:w-8"
         fill={skill.color}
         aria-hidden="true"
       >
@@ -77,7 +77,7 @@ function SkillLogo({ skill }) {
   const LucideIcon = skill.lucide;
   return (
     <LucideIcon
-      className="h-9 w-9 shrink-0 text-neutral-900"
+      className="h-7 w-7 shrink-0 text-neutral-900 sm:h-8 sm:w-8"
       strokeWidth={1.5}
       aria-hidden="true"
     />
@@ -87,7 +87,7 @@ function SkillLogo({ skill }) {
 export default function Skills() {
   return (
     <section id="skills" className="relative bg-[#f4f3f0]">
-      <div className="mx-auto grid min-h-screen w-full max-w-[1600px] grid-cols-1 gap-14 px-6 py-16 sm:px-10 sm:py-20 lg:grid-cols-[54%_46%] lg:gap-0 lg:py-24 lg:pl-[5vw] lg:pr-[4vw]">
+      <div className="mx-auto grid min-h-screen w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-6 py-16 sm:px-10 sm:py-20 lg:grid-cols-[45%_55%] lg:gap-0 lg:py-16 lg:pl-[5vw] lg:pr-[4vw]">
         {/* Left — heading + relevant coursework */}
         <div>
           <h2 className="font-display text-5xl leading-[0.95] tracking-[-0.01em] text-neutral-900 sm:text-6xl lg:text-[5.5vw]">
@@ -120,15 +120,15 @@ export default function Skills() {
         </div>
 
         {/* Right — technical skills grid */}
-        <div className="flex items-stretch lg:pl-[4vw]">
-          <div className="grid w-full grid-cols-2 gap-4 lg:grid-cols-3 lg:auto-rows-fr">
+        <div className="flex items-center lg:pl-[2vw]">
+          <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:auto-rows-fr">
             {SKILLS.map((skill) => (
               <div
                 key={skill.name}
-                className="flex items-center gap-4 rounded-xl bg-white px-6 py-5 shadow-[0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-neutral-900/5"
+                className="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-neutral-900/5"
               >
                 <SkillLogo skill={skill} />
-                <span className="text-[15px] font-semibold leading-tight text-neutral-800 sm:text-base">
+                <span className="text-[13px] font-semibold leading-tight text-neutral-800 sm:text-sm">
                   {skill.name}
                 </span>
               </div>
