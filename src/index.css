@@ -42,4 +42,55 @@
   .animate-panel-in {
     animation: panel-in 0.4s ease both;
   }
+
+  /* 3D folder opening overlay + 3-section sheet emerge */
+  @keyframes overlay-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes folder-flap-open {
+    0% {
+      transform: perspective(900px) rotateX(0deg);
+    }
+    100% {
+      transform: perspective(900px) rotateX(-52deg);
+    }
+  }
+
+  @keyframes sheet-emerge {
+    0% {
+      opacity: 0;
+      transform: perspective(1200px) translateY(56px) scale(0.94) rotateX(10deg);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1200px) translateY(0) scale(1) rotateX(0deg);
+    }
+  }
+
+  .animate-overlay-fade {
+    animation: overlay-fade 0.28s ease both;
+  }
+
+  .animate-folder-flap {
+    transform-origin: bottom center;
+    animation: folder-flap-open 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+
+  .animate-sheet-1 {
+    animation: sheet-emerge 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+
+  .animate-sheet-2 {
+    animation: sheet-emerge 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+
+  .animate-sheet-3 {
+    animation: sheet-emerge 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  }
 }

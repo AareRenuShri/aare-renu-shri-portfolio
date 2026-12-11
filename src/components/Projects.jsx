@@ -1,5 +1,17 @@
-import { useState } from 'react';
-import { ExternalLink, Folder, FolderOpen, Github, MousePointerClick } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Folder,
+  FolderOpen,
+  Github,
+  Lightbulb,
+  MousePointerClick,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
 import { siC, siFastapi, siLangchain, siOnnx, siPostgresql, siPython, siRiscv } from 'simple-icons';
 
 const PROJECTS = [
@@ -10,12 +22,30 @@ const PROJECTS = [
     context: 'Personal Project',
     github: 'https://github.com/AareRenuShri/clinic-appointment-agent',
     demo: null,
-    bullets: [
-      'Built a multilingual (English, Telugu, Hindi) stateful LangGraph appointment and FAQ assistant using StateGraph with MemorySaver checkpointing scoped per (user_id, thread_id), automatic script detection, and Human-in-the-Loop interrupt() approval gates for booking and cancellation.',
-      'Implemented pgvector semantic RAG over 12 trilingual clinic policy FAQs using 384-dimensional paraphrase-multilingual-MiniLM-L12-v2 embeddings (Vector(384)) with per-language averaged indexing and localized retrieval, achieving 1.00 Recall@3 across English, Telugu, and Hindi queries.',
-      'Developed a JWT-authenticated FastAPI backend (HS256, bcrypt) with user-scoped appointment ownership checks, paired with a React + TypeScript chat interface featuring live appointment tracking, tool-trace/RAG badges, and inline Approve/Reject cards.',
-      'Added a zero-key offline DemoClinicChatModel with Telugu/Hindi routing, an 18-case multilingual evaluation suite reporting per-language Recall@3 and HITL safety compliance, Docker Compose + nginx orchestration, and GitHub Actions CI against pgvector/pg16.',
-    ],
+    issue: {
+      lead: 'Healthcare assistants often hallucinate clinic policies, execute unsafe bookings without patient confirmation, and fail non-English speakers.',
+      points: [
+        'Unconstrained LLM tool calling can book or cancel appointments without explicit user confirmation.',
+        'Standard English-only RAG pipelines fail when patients ask clinic policy questions in Telugu or Hindi.',
+        'Evaluating agentic workflows in CI usually breaks or stalls when external LLM API keys are absent.',
+      ],
+    },
+    solution: {
+      lead: 'Stateful LangGraph orchestration with Human-in-the-Loop interrupt() gates, trilingual pgvector RAG, and JWT-secured FastAPI.',
+      points: [
+        'Built a LangGraph StateGraph with MemorySaver checkpointing scoped per (user_id, thread_id), pausing mutating tools (book/cancel) at an approval_gate interrupt().',
+        'Indexed 12 English, Telugu, and Hindi clinic policy FAQs using 384-dim paraphrase-multilingual-MiniLM-L12-v2 embeddings averaged per language in PostgreSQL pgvector.',
+        'Added automatic Unicode script detection (EN/TE/HI) so the agent and DemoClinicChatModel respond in the patient’s language, paired with a React + TypeScript Approve/Reject UI.',
+      ],
+    },
+    limitations: {
+      lead: '100% pass rate and 1.00 Recall@3 across EN/TE/HI evals, with trade-offs around demo-mode coverage and live clinic integration.',
+      points: [
+        'Offline DemoClinicChatModel relies on deterministic keyword routing for zero-key CI; nuanced multi-turn phrasing requires an OpenAI API key.',
+        'MemorySaver stores checkpoints in-memory rather than a persistent PostgreSQL checkpointer across server restarts.',
+        'Doctor availability uses seeded schedules rather than a live EHR/HL7 FHIR calendar integration.',
+      ],
+    },
   },
   {
     title: 'Foreign Object Sorter',
@@ -24,12 +54,30 @@ const PROJECTS = [
     context: 'Personal Project',
     github: 'https://github.com/AareRenuShri/foreign-object-sorter',
     demo: null,
-    bullets: [
-      'Built an end-to-end industrial vision and pneumatic sorting pipeline combining an INT8-quantized ONNX supervised detector (0.40 ms mean latency, 2,511 FPS, 108.4 KB) with an unsupervised gravel-only Anomaly Autoencoder (2.28 ms hybrid, 439 FPS) to catch both known and never-before-seen contaminants.',
-      'Reduced unseen-contaminant miss rate from 47.7% to 40.7% on open-set evaluation across four unseen classes, achieving 83.2% F1 on known classes and a 92.9% end-to-end ejection hit rate on live mixed-contaminant belt video.',
-      'Engineered a motion-predicted IoU tracker with history-span belt speed estimation and a latency-compensated EjectionTimingController that accounts for readout, vision, and 18 ms solenoid valve lag to center 35 ms air-jet pulses 0.56 m downstream.',
-      'Delivered full edge-to-hardware deployment with Arduino/ESP32 micros() ring-buffer firmware over UART, a C# (.NET 8) ONNX Runtime edge host, parametric 3D-printable OpenSCAD mounts, and 6 passing pytest unit/E2E tests.',
-    ],
+    issue: {
+      lead: 'Industrial conveyor sorters miss never-before-seen contaminants and mis-time air-jet pulses when belt speed or pipeline latency drifts.',
+      points: [
+        'Supervised object detectors alone only catch trained classes, missing 47.7% of unseen contaminants in open-set tests.',
+        'On a moving gravel belt, a fixed delay misses targets whenever belt speed fluctuates or camera/valve lag shifts.',
+        'Edge hardware needs sub-5 ms inference without heavy GPU dependencies.',
+      ],
+    },
+    solution: {
+      lead: 'Hybrid INT8 ONNX detector + gravel-only Anomaly Autoencoder paired with a latency-compensated ejection timing controller.',
+      points: [
+        'Combined TinyBeltDetector (ONNX INT8, 0.40 ms, 2,511 FPS) with an unsupervised GravelAutoencoder (1.86 ms INT8) trained solely on normal gravel.',
+        'Built BeltObjectTracker (motion-predicted IoU + history-span speed estimation) and EjectionTimingController compensating for readout, vision, and 18 ms solenoid valve lag.',
+        'Implemented Arduino/ESP32 micros() ring-buffer firmware over UART, a C# (.NET 8) ONNX Runtime edge host, and parametric OpenSCAD 3D-printable mounts.',
+      ],
+    },
+    limitations: {
+      lead: 'Achieved 92.9% live mixed-contaminant ejection hit rate and cut unseen miss rate to 40.7%, with sensitivity to glare and overlap.',
+      points: [
+        'Specular glare (high_glare) dropped ejection hit rate to 64.3% (32.9 ms mean timing error), and overlapping objects dropped to 75.0%.',
+        'Validation and stress benchmarks were run on synthetic conveyor video rather than a live physical pneumatic rig.',
+        'Open-set recall (59.3% hybrid) still leaves ~40.7% of low-contrast unseen items undetected.',
+      ],
+    },
   },
   {
     title: 'Query Optimization & Indexing Analysis',
@@ -38,26 +86,62 @@ const PROJECTS = [
     context: null,
     github: 'https://github.com/AareRenuShri/db-optimizer-analysis',
     demo: null,
-    bullets: [
-      'Benchmarked indexing strategies on a 6M-row TPC-H dataset, measuring ~18% faster load times when creating an index after bulk data insertion versus before, using isolated table copies and controlled timing experiments.',
-      'Built a Python benchmarking tool measuring query performance across 5 indexing strategies (no index, index, forced index, clustered index, index-only scan) over 50 selectivity levels, using warm-cache methodology to eliminate disk I/O noise and ensure consistent comparisons.',
-      'Implemented a recursive query-plan comparator in Python that parses PostgreSQL EXPLAIN (FORMAT JSON) output and determines structural equivalence between plans, ignoring cost and cardinality noise.',
-      'Designed a divide-and-conquer algorithm to detect optimizer plan switches across a parameterized date range, reducing required queries by ~95% (16 vs ~365) versus brute-force search, with results independently verified.',
-    ],
+    issue: {
+      lead: 'Blindly adding database indexes slows bulk inserts and can make high-selectivity queries up to 6x slower than sequential scans.',
+      points: [
+        'Maintaining B-tree indexes during bulk data loading adds heavy write amplification.',
+        'Query planners switch execution strategies across parameter ranges, but brute-force EXPLAIN probing is O(N).',
+        'Comparing raw EXPLAIN JSON trees fails because cost and cardinality estimates fluctuate.',
+      ],
+    },
+    solution: {
+      lead: 'Controlled 6M-row TPC-H benchmarks, a structural EXPLAIN plan comparator, and divide-and-conquer plan-switch detection.',
+      points: [
+        'Benchmarked 5 indexing strategies across 50 selectivity levels on 6,001,215 TPC-H lineitem rows using warm-cache methodology.',
+        'Built a recursive Python plan comparator that normalizes PostgreSQL EXPLAIN (FORMAT JSON) trees by ignoring cost/row-count noise.',
+        'Designed a divide-and-conquer search over parameterized date ranges to locate every optimizer plan switch.',
+      ],
+    },
+    limitations: {
+      lead: '18% faster post-load indexing and ~95% fewer EXPLAIN queries (16 vs ~365), scoped to single-table TPC-H workloads.',
+      points: [
+        'Divide-and-conquer assumes monotonic/contiguous plan regions; non-convex cost surfaces with narrow plan islands could be missed.',
+        'Warm-cache single-client benchmarks exclude concurrent write contention and multi-table join plans.',
+        'Tied to PostgreSQL EXPLAIN JSON node schemas.',
+      ],
+    },
   },
   {
     title: 'xv6 OS Kernel Extensions',
-    tech: ['C'],
+    tech: ['C', 'RISC-V', 'QEMU'],
     logo: { si: siC, color: '#A8B9CC' },
     context: 'Course Project (OS II)',
     github: 'https://github.com/AareRenuShri/xv6-os-kernel-extensions',
     demo: null,
-    bullets: [
-      'Added new system calls in xv6 for processes to query their own info, backed by kernel-side syscall-count tracking.',
-      'Engineered a 4-level priority scheduler (4-level-SC-MLFQ) using syscall-count tracking to classify interactive vs. CPU-intensive processes, with aging to prevent starvation.',
-      'Implemented virtual memory using a clock page replacement algorithm, allowing xv6 to swap pages to disk instead of terminating processes when physical memory is full.',
-      'Extended virtual memory with disk-backed swapping, added FCFS and SSTF disk scheduling, and integrated RAID 0/1/5 to improve storage performance, reliability, and fault tolerance across simulated disks.',
-    ],
+    issue: {
+      lead: 'Base xv6 uses a simple round-robin scheduler, kills processes on out-of-memory, and lacks disk scheduling or fault-tolerant storage.',
+      points: [
+        'Round-robin scheduling treats interactive I/O-bound processes and CPU-bound batch jobs identically.',
+        'Without virtual memory page replacement, memory pressure immediately terminates running processes.',
+        'Single-disk block I/O provides no seek optimization or redundancy against disk failure.',
+      ],
+    },
+    solution: {
+      lead: 'Four integrated kernel subsystems: syscall accounting, 4-level SC-MLFQ scheduler, Clock page replacement, and RAID 0/1/5 disk swap.',
+      points: [
+        'Added process-info and syscall-count tracking syscalls in the xv6-riscv kernel.',
+        'Engineered a 4-level priority scheduler (SC-MLFQ) using syscall counts to classify interactive vs. CPU-bound tasks with aging to prevent starvation.',
+        'Implemented Clock page replacement with disk-backed swap, FCFS/SSTF disk scheduling, and RAID 0/1/5 across simulated disks.',
+      ],
+    },
+    limitations: {
+      lead: 'Full integrated kernel runs in QEMU, constrained by xv6’s teaching-OS hardware and concurrency model.',
+      points: [
+        'Validated inside QEMU simulated disks rather than bare-metal RISC-V boards or NVMe hardware.',
+        'RAID and swap layers are scoped to xv6’s fixed buffer-cache and single-process address space limits.',
+        'Individual PA1–PA4 folders contain assignment diffs; only the merged kernel builds standalone.',
+      ],
+    },
   },
   {
     title: 'Log Classifier API',
@@ -66,44 +150,121 @@ const PROJECTS = [
     context: 'Personal Project',
     github: 'https://github.com/AareRenuShri/log-classifier-api',
     demo: 'https://log-classifier-api.onrender.com/docs',
-    bullets: [
-      'Developed an NLP pipeline classifying log messages into 4 categories using TF-IDF + Logistic Regression, achieving 99.6% accuracy on a held-out test set of 248 logs.',
-      'Designed regex-based log normalization to replace variable values with placeholder tokens, fixing a train/inference preprocessing mismatch; validated the model on 32 unseen logs, achieving 96.9% accuracy.',
-      'Exposed the trained model through a FastAPI /classify endpoint, using Pydantic for request validation and Swagger UI for interactive endpoint testing.',
-      'Configured Render deployment with custom build/start commands, port binding via environment variables, and host configuration for external traffic, making the API publicly accessible.',
-    ],
+    issue: {
+      lead: 'Trained ML log classifiers stay trapped in notebooks unless wrapped in a consistent, low-latency HTTP serving pipeline.',
+      points: [
+        'Raw log lines contain variable user IDs, timestamps, and numbers that cause train/inference preprocessing skew.',
+        'Downstream services need schema-validated REST endpoints rather than manual Python script invocations.',
+      ],
+    },
+    solution: {
+      lead: 'FastAPI /classify service applying identical regex log normalization before TF-IDF + Logistic Regression inference.',
+      points: [
+        'Applied regex normalization to replace variable tokens with placeholders prior to TF-IDF vectorization, fixing train/serve skew.',
+        'Wrapped the scikit-learn pipeline in FastAPI with Pydantic request/response validation and interactive Swagger UI.',
+        'Configured Render deployment with environment-driven port binding for public HTTP access.',
+      ],
+    },
+    limitations: {
+      lead: '99.6% test accuracy (248 logs) and 96.9% unseen accuracy (32 logs), scoped to 4 fixed log classes.',
+      points: [
+        'Classifies into 4 predefined categories (auth_failure, normal, null_pointer, timeout) without out-of-distribution rejection.',
+        'Hosted on Render’s free tier, so cold starts can add initial request latency.',
+        'TF-IDF + Logistic Regression relies on lexical patterns rather than deep semantic context.',
+      ],
+    },
   },
   {
     title: 'RISC-V FPU vs Load/Store Performance',
-    tech: ['RISC-V Assembly'],
+    tech: ['RISC-V Assembly', 'gem5'],
     logo: { si: siRiscv, color: '#283272' },
     context: 'Course Project',
     github: 'https://github.com/AareRenuShri/riscv-fpu-vs-loadstore',
     demo: null,
-    bullets: [
-      'Implemented and benchmarked baseline load/store-based and FPU-optimized matrix multiplication routines in RISC-V assembly using gem5, evaluating performance across matrix sizes from 16×16 to 128×128.',
-      'Optimized matrix multiplication using FPU register-based operations to reduce memory accesses, achieving an approximately 6–7% improvement in execution time over the load/store-based baseline.',
-      'Analyzed gem5 simulation results across matrix sizes to compare the execution performance of baseline and FPU-optimized implementations.',
-    ],
+    issue: {
+      lead: 'Repeatedly loading and storing intermediate matrix values from main memory stalls the pipeline compared to keeping operands in FPU registers.',
+      points: [
+        'Instruction-set simulators like Ripes, Venus, RARS, and CreatorSim lack realistic FP pipeline stalls or full RV32IMFD support.',
+        'Measuring true memory-vs-register trade-offs requires cycle-accurate cache and memory delay modeling.',
+      ],
+    },
+    solution: {
+      lead: 'Cycle-accurate gem5 simulations comparing baseline load/store vs. FPU register-accumulated matrix multiplication in RISC-V assembly.',
+      points: [
+        'Implemented baseline and FPU-optimized RV32IMFD matrix multiplication routines across 16×16 to 128×128 matrices.',
+        'Kept inner-loop accumulators in FPU registers to eliminate redundant memory load/store instructions.',
+        'Collected cycle and instruction counts from gem5 stats.txt across all matrix dimensions.',
+      ],
+    },
+    limitations: {
+      lead: '38.6% speedup on microbenchmarks (505 vs 311 cycles) and 6–7% end-to-end improvement on full matrix multiplication.',
+      points: [
+        'Limited to 32 available architectural FPU registers, requiring register tiling/spilling for larger matrices.',
+        'Evaluated in gem5 single-core simulation without SIMD vector extensions (RVV).',
+        'Performance gains narrow as matrix size grows and L1 cache misses dominate.',
+      ],
+    },
   },
   {
     title: 'Log Analyzer',
-    tech: ['Python'],
+    tech: ['Python', 'Matplotlib'],
     logo: { si: siPython, color: '#3776AB' },
     context: 'Personal Project',
     github: 'https://github.com/AareRenuShri/log-analyzer',
-    bullets: [
-      'Built a Python CLI tool that parses log files using compiled regex patterns, safely skipping malformed or corrupted entries instead of crashing or silently miscounting them.',
-      "Used Python's Counter to analyze error frequency across 500+ log lines, identifying the most common failure reasons and tracking daily error trends across datasets.",
-      'Generated daily error trend and error distribution visualizations with Matplotlib, converting raw log data into clear visual summaries.',
-      'Built a synthetic log generator using weighted random sampling and randomized timestamps to produce realistic multi-day test data for systematic validation of parsing and analysis logic.',
-    ],
+    demo: null,
+    issue: {
+      lead: 'Raw multi-day server logs are noisy and often contain malformed lines that crash naive parsers or silently corrupt error counts.',
+      points: [
+        'Manually grepping hundreds of log lines makes daily error trends and top failure causes hard to spot.',
+        'Corrupted or non-conforming entries break rigid string-splitting scripts.',
+      ],
+    },
+    solution: {
+      lead: 'Defensive Python CLI log parser using compiled regex validation, Counter aggregation, and Matplotlib trend charts.',
+      points: [
+        'Validated every line against compiled regex patterns, safely skipping and reporting malformed entries without crashing.',
+        'Aggregated severity levels, daily error counts, and top failure messages across 500+ lines using collections.Counter.',
+        'Generated daily bar charts and error-reason pie charts alongside a weighted-random synthetic log generator.',
+      ],
+    },
+    limitations: {
+      lead: 'Processes multi-day logs into visual summaries cleanly, designed as a single-file batch CLI tool.',
+      points: [
+        'Loads and parses logs synchronously in a single pass rather than streaming multi-gigabyte distributed log files.',
+        'Expects a fixed log line format defined by the compiled regex pattern.',
+        'Outputs static PNG charts rather than an interactive live dashboard.',
+      ],
+    },
   },
+];
+
+const SECTIONS = [
+  { key: 'issue', num: '01', label: 'The Issue', Icon: AlertCircle, sheetClass: 'animate-sheet-1' },
+  { key: 'solution', num: '02', label: 'Solution & Approach', Icon: Lightbulb, sheetClass: 'animate-sheet-2' },
+  { key: 'limitations', num: '03', label: 'Results & Limitations', Icon: ShieldAlert, sheetClass: 'animate-sheet-3' },
 ];
 
 export default function Projects() {
   const [openIndex, setOpenIndex] = useState(null);
   const open = openIndex === null ? null : PROJECTS[openIndex];
+
+  useEffect(() => {
+    if (openIndex === null) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpenIndex(null);
+      if (e.key === 'ArrowRight') setOpenIndex((i) => (i === null ? null : (i + 1) % PROJECTS.length));
+      if (e.key === 'ArrowLeft') setOpenIndex((i) => (i === null ? null : (i - 1 + PROJECTS.length) % PROJECTS.length));
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openIndex]);
 
   return (
     <section id="projects" className="relative bg-[#f4f3f0]">
@@ -166,43 +327,67 @@ export default function Projects() {
             );
           })}
         </div>
+      </div>
 
-        {/* Detail panel — appears when a folder is opened */}
-        {open && (
-          <div
-            key={open.title}
-            className="animate-panel-in mx-auto mt-14 w-full max-w-4xl rounded-2xl bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.07)] ring-1 ring-neutral-900/5 sm:p-8 lg:p-10"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <h3 className="text-base font-bold uppercase tracking-wide text-neutral-900 sm:text-lg">
-                {open.title}
-              </h3>
-              {open.context && (
-                <span className="rounded-full bg-neutral-900/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                  {open.context}
+      {/* Full-screen 3D folder-open overlay with 3 sections */}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={open.title}
+          className="animate-overlay-fade fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#f4f3f0]/95 backdrop-blur-md lg:overflow-hidden"
+        >
+          {/* Top bar: 3D opening folder badge + metadata + controls */}
+          <div className="mx-auto flex w-full max-w-[1600px] shrink-0 flex-wrap items-center justify-between gap-4 border-b border-neutral-900/10 px-6 py-4 sm:px-10 lg:py-5">
+            <div className="flex items-center gap-4">
+              {/* 3D Animated Folder Icon */}
+              <div key={`folder-${open.title}`} className="relative h-14 w-16 shrink-0">
+                {/* Back plate */}
+                <div className="absolute inset-x-0 bottom-0 top-2 rounded-lg bg-[#d5d2cc] ring-1 ring-neutral-900/10" />
+                <div className="absolute left-0 top-0.5 h-3 w-7 rounded-t-md bg-[#d5d2cc]" />
+                {/* Tech sticker emerging from inside */}
+                <span className="animate-sheet-1 absolute left-1/2 top-2.5 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-neutral-900/10">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill={open.logo.color}>
+                    <path d={open.logo.si.path} />
+                  </svg>
                 </span>
-              )}
+                {/* Front glass/paper flap tilting open in 3D */}
+                <div className="animate-folder-flap absolute inset-x-0 bottom-0 top-3.5 z-20 rounded-lg bg-[#e8e6e2]/90 shadow-md ring-1 ring-neutral-900/15 backdrop-blur-sm" />
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h3 className="font-display text-lg uppercase tracking-tight text-neutral-900 sm:text-2xl">
+                    {open.title}
+                  </h3>
+                  {open.context && (
+                    <span className="rounded-full bg-neutral-900/5 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+                      {open.context}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {open.tech.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 ring-1 ring-neutral-900/10"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {open.tech.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full bg-neutral-900/5 px-3 py-1 text-xs font-medium text-neutral-700"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-5">
+            <div className="flex items-center gap-3 sm:gap-4">
               <a
                 href={open.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm font-semibold text-neutral-900 transition-colors duration-200 hover:text-neutral-500"
+                className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-neutral-900 ring-1 ring-neutral-900/10 transition-colors hover:bg-neutral-900 hover:text-white"
               >
-                <Github className="h-4 w-4" aria-hidden="true" />
+                <Github className="h-3.5 w-3.5" aria-hidden="true" />
                 GitHub
               </a>
               {open.demo && (
@@ -210,31 +395,99 @@ export default function Projects() {
                   href={open.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm font-semibold text-neutral-900 transition-colors duration-200 hover:text-neutral-500"
+                  className="flex items-center gap-1.5 rounded-full bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-neutral-700"
                 >
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   Live Demo
                 </a>
               )}
-            </div>
 
-            <ul className="mt-6 space-y-3 border-t border-neutral-900/5 pt-6">
-              {open.bullets.map((b) => (
-                <li
-                  key={b}
-                  className="flex items-start gap-3 text-sm leading-relaxed text-neutral-700 sm:text-[15px]"
+              <div className="flex items-center gap-1 border-l border-neutral-900/10 pl-3">
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex((openIndex - 1 + PROJECTS.length) % PROJECTS.length)}
+                  aria-label="Previous project"
+                  className="rounded-full p-2 text-neutral-700 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900"
                 >
-                  <span
-                    className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-neutral-900"
-                    aria-hidden="true"
-                  />
-                  {b}
-                </li>
-              ))}
-            </ul>
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex((openIndex + 1) % PROJECTS.length)}
+                  aria-label="Next project"
+                  className="rounded-full p-2 text-neutral-700 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(null)}
+                  aria-label="Close project"
+                  className="ml-1 rounded-full bg-neutral-900/5 p-2 text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Three full-screen sections emerging from the opened folder */}
+          <div
+            key={open.title}
+            className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 gap-5 px-6 py-6 sm:px-10 lg:grid-cols-3 lg:gap-6 lg:py-8"
+          >
+            {SECTIONS.map(({ key, num, label, Icon, sheetClass }) => {
+              const section = open[key];
+              return (
+                <article
+                  key={key}
+                  className={`${sheetClass} flex flex-col justify-between rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(0,0,0,0.07)] ring-1 ring-neutral-900/10 sm:p-8`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between border-b border-neutral-900/10 pb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-xs font-bold text-[#f4f3f0]">
+                          {num}
+                        </span>
+                        <h4 className="text-sm font-extrabold uppercase tracking-[0.08em] text-neutral-900 sm:text-base">
+                          {label}
+                        </h4>
+                      </div>
+                      <Icon className="h-5 w-5 text-neutral-400" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+
+                    <p className="mt-5 text-[15px] font-semibold leading-relaxed text-neutral-900 sm:text-base">
+                      {section.lead}
+                    </p>
+
+                    <ul className="mt-5 space-y-3.5">
+                      {section.points.map((pt) => (
+                        <li
+                          key={pt}
+                          className="flex items-start gap-3 text-sm leading-relaxed text-neutral-700 sm:text-[15px]"
+                        >
+                          <span
+                            className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-900"
+                            aria-hidden="true"
+                          />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-neutral-900/5 pt-4 text-[11px] font-medium uppercase tracking-widest text-neutral-400">
+                    <span>{open.title}</span>
+                    <span>
+                      {num} / 03
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
