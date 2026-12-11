@@ -11,10 +11,10 @@ const PROJECTS = [
     github: 'https://github.com/AareRenuShri/clinic-appointment-agent',
     demo: null,
     bullets: [
-      'Built a stateful LangGraph appointment and FAQ assistant using StateGraph with MemorySaver checkpointing scoped per (user_id, thread_id), executing read-only queries immediately while pausing mutating actions (book/cancel) at a Human-in-the-Loop interrupt() gate.',
-      'Implemented pgvector semantic RAG over clinic policies using 384-dimensional embeddings (Vector(384)) with cosine distance retrieval and relevance scores surfaced in the UI, achieving 1.00 Recall@3 on the evaluation suite.',
+      'Built a multilingual (English, Telugu, Hindi) stateful LangGraph appointment and FAQ assistant using StateGraph with MemorySaver checkpointing scoped per (user_id, thread_id), automatic script detection, and Human-in-the-Loop interrupt() approval gates for booking and cancellation.',
+      'Implemented pgvector semantic RAG over 12 trilingual clinic policy FAQs using 384-dimensional paraphrase-multilingual-MiniLM-L12-v2 embeddings (Vector(384)) with per-language averaged indexing and localized retrieval, achieving 1.00 Recall@3 across English, Telugu, and Hindi queries.',
       'Developed a JWT-authenticated FastAPI backend (HS256, bcrypt) with user-scoped appointment ownership checks, paired with a React + TypeScript chat interface featuring live appointment tracking, tool-trace/RAG badges, and inline Approve/Reject cards.',
-      'Added a zero-key offline DemoClinicChatModel mode, a 10-case automated evaluation suite (100% pass rate, 1.00 HITL approval-gate compliance), Docker Compose + nginx orchestration, and GitHub Actions CI against pgvector/pg16.',
+      'Added a zero-key offline DemoClinicChatModel with Telugu/Hindi routing, an 18-case multilingual evaluation suite reporting per-language Recall@3 and HITL safety compliance, Docker Compose + nginx orchestration, and GitHub Actions CI against pgvector/pg16.',
     ],
   },
   {
