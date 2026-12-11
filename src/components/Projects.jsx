@@ -1,8 +1,36 @@
 import { useState } from 'react';
 import { ExternalLink, Folder, FolderOpen, Github, MousePointerClick } from 'lucide-react';
-import { siC, siFastapi, siPostgresql, siPython, siRiscv } from 'simple-icons';
+import { siC, siFastapi, siLangchain, siOnnx, siPostgresql, siPython, siRiscv } from 'simple-icons';
 
 const PROJECTS = [
+  {
+    title: 'Clinic Appointment Agent',
+    tech: ['LangGraph', 'FastAPI', 'PostgreSQL', 'pgvector', 'React', 'TypeScript', 'Docker'],
+    logo: { si: siLangchain, color: '#1C3C3C' },
+    context: 'Personal Project',
+    github: 'https://github.com/AareRenuShri/clinic-appointment-agent',
+    demo: null,
+    bullets: [
+      'Built a stateful LangGraph appointment and FAQ assistant using StateGraph with MemorySaver checkpointing scoped per (user_id, thread_id), executing read-only queries immediately while pausing mutating actions (book/cancel) at a Human-in-the-Loop interrupt() gate.',
+      'Implemented pgvector semantic RAG over clinic policies using 384-dimensional embeddings (Vector(384)) with cosine distance retrieval and relevance scores surfaced in the UI, achieving 1.00 Recall@3 on the evaluation suite.',
+      'Developed a JWT-authenticated FastAPI backend (HS256, bcrypt) with user-scoped appointment ownership checks, paired with a React + TypeScript chat interface featuring live appointment tracking, tool-trace/RAG badges, and inline Approve/Reject cards.',
+      'Added a zero-key offline DemoClinicChatModel mode, a 10-case automated evaluation suite (100% pass rate, 1.00 HITL approval-gate compliance), Docker Compose + nginx orchestration, and GitHub Actions CI against pgvector/pg16.',
+    ],
+  },
+  {
+    title: 'Foreign Object Sorter',
+    tech: ['PyTorch', 'ONNX Runtime', 'Python', 'C# .NET 8', 'Arduino'],
+    logo: { si: siOnnx, color: '#005CED' },
+    context: 'Personal Project',
+    github: 'https://github.com/AareRenuShri/foreign-object-sorter',
+    demo: null,
+    bullets: [
+      'Built an end-to-end industrial vision and pneumatic sorting pipeline combining an INT8-quantized ONNX supervised detector (0.40 ms mean latency, 2,511 FPS, 108.4 KB) with an unsupervised gravel-only Anomaly Autoencoder (2.28 ms hybrid, 439 FPS) to catch both known and never-before-seen contaminants.',
+      'Reduced unseen-contaminant miss rate from 47.7% to 40.7% on open-set evaluation across four unseen classes, achieving 83.2% F1 on known classes and a 92.9% end-to-end ejection hit rate on live mixed-contaminant belt video.',
+      'Engineered a motion-predicted IoU tracker with history-span belt speed estimation and a latency-compensated EjectionTimingController that accounts for readout, vision, and 18 ms solenoid valve lag to center 35 ms air-jet pulses 0.56 m downstream.',
+      'Delivered full edge-to-hardware deployment with Arduino/ESP32 micros() ring-buffer firmware over UART, a C# (.NET 8) ONNX Runtime edge host, parametric 3D-printable OpenSCAD mounts, and 6 passing pytest unit/E2E tests.',
+    ],
+  },
   {
     title: 'Query Optimization & Indexing Analysis',
     tech: ['PostgreSQL', 'Python'],

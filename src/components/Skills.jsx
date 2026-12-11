@@ -1,18 +1,27 @@
 import { BookOpen, Shapes, Terminal } from 'lucide-react';
 import {
+  siArduino,
   siC,
   siCplusplus,
-  siPython,
-  siPostgresql,
-  siRiscv,
-  siFastapi,
   siDocker,
-  siRender,
+  siDotnet,
+  siFastapi,
   siGit,
   siGithub,
-  siQemu,
-  siLinux,
+  siLangchain,
   siLatex,
+  siLinux,
+  siNginx,
+  siOnnx,
+  siPostgresql,
+  siPytest,
+  siPython,
+  siPytorch,
+  siQemu,
+  siReact,
+  siRender,
+  siRiscv,
+  siTypescript,
 } from 'simple-icons';
 
 const COURSES = [
@@ -41,6 +50,15 @@ const SKILLS = [
   { name: 'xv6 / UNIX internals', lucide: Terminal },
   { name: 'LaTeX', si: siLatex, color: '#008080' },
   { name: 'Digital Fabrication Tools', lucide: Shapes },
+  { name: 'LangGraph', si: siLangchain, color: '#1C3C3C' },
+  { name: 'React', si: siReact, color: '#61DAFB' },
+  { name: 'TypeScript', si: siTypescript, color: '#3178C6' },
+  { name: 'PyTorch', si: siPytorch, color: '#EE4C2C' },
+  { name: 'ONNX Runtime', si: siOnnx, color: '#005CED' },
+  { name: 'C# / .NET', si: siDotnet, color: '#512BD4' },
+  { name: 'Arduino', si: siArduino, color: '#00878F' },
+  { name: 'nginx', si: siNginx, color: '#009639' },
+  { name: 'pytest', si: siPytest, color: '#0A9EDC' },
 ];
 
 function SkillLogo({ skill }) {
